@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" width="900" height="1000" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9" fill="none" stroke="#334155" stroke-width="1.8"/>
+    </marker>
+    <style>
+      .line { fill: none; stroke: #334155; stroke-width: 1.8; }
+      .term { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+      .io { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+      .proc { fill: #f1f5f9; stroke: #334155; stroke-width: 2; }
+      .ok { fill: #dcfce7; stroke: #15803d; stroke-width: 2; }
+      .err { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; }
+      .dec { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; }
+      .t { font-size: 12.5px; fill: #0f172a; font-weight: 600; text-anchor: middle; }
+      .lbl { font-size: 12px; fill: #334155; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="900" height="1000" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Блок-схема 2: Алгоритм обновления товара (оборудования)</text>
+
+  <!-- Start -->
+  <rect class="term" x="230" y="56" width="220" height="44" rx="22"/>
+  <text class="t" x="340" y="83">Начало</text>
+  <path class="line" d="M 340 100 L 340 128" marker-end="url(#arr)"/>
+
+  <!-- Step 1: Role check -->
+  <polygon class="dec" points="340,128 500,174 340,220 180,174"/>
+  <text class="t" x="340" y="170">Роль пользователя</text>
+  <text class="t" x="340" y="187">«Администратор»?</text>
+
+  <path class="line" d="M 500 174 L 585 174" marker-end="url(#arr)"/>
+  <text class="lbl" x="528" y="166">Нет</text>
+  <rect class="err" x="585" y="148" width="255" height="52" rx="6"/>
+  <text class="t" x="712" y="170">Исключение 403:</text>
+  <text class="t" x="712" y="188">«Недостаточно прав»</text>
+
+  <path class="line" d="M 340 220 L 340 250" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="240">Да</text>
+
+  <!-- Step 2: Check record exists -->
+  <polygon class="dec" points="340,250 500,296 340,342 180,296"/>
+  <text class="t" x="340" y="292">Оборудование с</text>
+  <text class="t" x="340" y="309">equipment_id существует?</text>
+
+  <path class="line" d="M 500 296 L 585 296" marker-end="url(#arr)"/>
+  <text class="lbl" x="528" y="288">Нет</text>
+  <rect class="err" x="585" y="270" width="255" height="52" rx="6"/>
+  <text class="t" x="712" y="292">Исключение 404:</text>
+  <text class="t" x="712" y="310">«Товар не найден»</text>
+
+  <path class="line" d="M 340 342 L 340 374" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="362">Да</text>
+
+  <!-- Input updated data -->
+  <polygon class="io" points="195,374 505,374 485,432 175,432"/>
+  <text class="t" x="340" y="399">Получить новые данные: артикул, название,</text>
+  <text class="t" x="340" y="417">категория, бренд, цена, залог, остатки</text>
+  <path class="line" d="M 340 432 L 340 464" marker-end="url(#arr)"/>
+
+  <!-- Step 3: Validate -->
+  <polygon class="dec" points="340,464 510,518 340,572 170,518"/>
+  <text class="t" x="340" y="505">Поля корректны?</text>
+  <text class="t" x="340" y="523">(цена &gt; 0, залог &gt;= 0,</text>
+  <text class="t" x="340" y="541">0 &lt;= available &lt;= total)</text>
+
+  <path class="line" d="M 510 518 L 585 518" marker-end="url(#arr)"/>
+  <text class="lbl" x="534" y="510">Нет</text>
+  <rect class="err" x="585" y="490" width="255" height="56" rx="6"/>
+  <text class="t" x="712" y="514">Ошибка валидации:</text>
+  <text class="t" x="712" y="532">сообщить пользователю</text>
+
+  <path class="line" d="M 340 572 L 340 606" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="594">Да</text>
+
+  <!-- Step 4: Unique SKU -->
+  <polygon class="dec" points="340,606 500,654 340,702 180,654"/>
+  <text class="t" x="340" y="650">Артикул (SKU) уникален</text>
+  <text class="t" x="340" y="667">среди остальных товаров?</text>
+
+  <path class="line" d="M 500 654 L 585 654" marker-end="url(#arr)"/>
+  <text class="lbl" x="528" y="646">Нет</text>
+  <rect class="err" x="585" y="628" width="255" height="52" rx="6"/>
+  <text class="t" x="712" y="650">Ошибка: «Артикул</text>
+  <text class="t" x="712" y="668">уже используется»</text>
+
+  <path class="line" d="M 340 702 L 340 738" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="724">Да</text>
+
+  <!-- Step 5: UPDATE -->
+  <rect class="proc" x="185" y="738" width="310" height="58" rx="4"/>
+  <text class="t" x="340" y="762">Выполнить UPDATE equipment</text>
+  <text class="t" x="340" y="781">и зафиксировать транзакцию (COMMIT)</text>
+  <path class="line" d="M 340 796 L 340 828" marker-end="url(#arr)"/>
+
+  <!-- Output success -->
+  <rect class="ok" x="185" y="828" width="310" height="50" rx="6"/>
+  <text class="t" x="340" y="858">Сообщение: «Товар успешно обновлён»</text>
+  <path class="line" d="M 340 878 L 340 916" marker-end="url(#arr)"/>
+
+  <!-- Connect error branches to End -->
+  <path class="line" d="M 840 174 L 868 174 L 868 939 L 452 939" marker-end="url(#arr)"/>
+  <path class="line" d="M 840 296 L 868 296"/>
+  <path class="line" d="M 840 518 L 868 518"/>
+  <path class="line" d="M 840 654 L 868 654"/>
+
+  <!-- End -->
+  <rect class="term" x="230" y="916" width="220" height="46" rx="23"/>
+  <text class="t" x="340" y="944">Конец</text>
+</svg>

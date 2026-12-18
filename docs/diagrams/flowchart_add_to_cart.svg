@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1040" width="920" height="1040" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9" fill="none" stroke="#334155" stroke-width="1.8"/>
+    </marker>
+    <style>
+      .line { fill: none; stroke: #334155; stroke-width: 1.8; }
+      .term { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+      .io { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+      .proc { fill: #f1f5f9; stroke: #334155; stroke-width: 2; }
+      .ok { fill: #dcfce7; stroke: #15803d; stroke-width: 2; }
+      .err { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; }
+      .dec { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; }
+      .t { font-size: 12.5px; fill: #0f172a; font-weight: 600; text-anchor: middle; }
+      .lbl { font-size: 12px; fill: #334155; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="920" height="1040" fill="#ffffff"/>
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Блок-схема 3: Алгоритм добавления товара в корзину</text>
+
+  <!-- Start -->
+  <rect class="term" x="230" y="56" width="220" height="44" rx="22"/>
+  <text class="t" x="340" y="83">Начало</text>
+  <path class="line" d="M 340 100 L 340 128" marker-end="url(#arr)"/>
+
+  <!-- Step 1: Authorized? -->
+  <polygon class="dec" points="340,128 495,172 340,216 185,172"/>
+  <text class="t" x="340" y="168">Пользователь</text>
+  <text class="t" x="340" y="185">авторизован?</text>
+
+  <path class="line" d="M 495 172 L 590 172" marker-end="url(#arr)"/>
+  <text class="lbl" x="528" y="164">Нет</text>
+  <rect class="err" x="590" y="146" width="265" height="52" rx="6"/>
+  <text class="t" x="722" y="168">Переход на /login</text>
+  <text class="t" x="722" y="186">с предупреждением</text>
+
+  <path class="line" d="M 340 216 L 340 248" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="236">Да</text>
+
+  <!-- Input -->
+  <polygon class="io" points="205,248 495,248 475,298 185,298"/>
+  <text class="t" x="340" y="278">equipment_id и количество (qty)</text>
+  <path class="line" d="M 340 298 L 340 328" marker-end="url(#arr)"/>
+
+  <!-- Step 2: qty > 0? -->
+  <polygon class="dec" points="340,328 495,374 340,420 185,374"/>
+  <text class="t" x="340" y="370">qty — целое число</text>
+  <text class="t" x="340" y="387">и qty &gt; 0?</text>
+
+  <path class="line" d="M 495 374 L 590 374" marker-end="url(#arr)"/>
+  <text class="lbl" x="528" y="366">Нет</text>
+  <rect class="err" x="590" y="348" width="265" height="52" rx="6"/>
+  <text class="t" x="722" y="370">Ошибка: «Количество</text>
+  <text class="t" x="722" y="388">должно быть больше 0»</text>
+
+  <path class="line" d="M 340 420 L 340 452" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="440">Да</text>
+
+  <!-- Step 3: Item active and exists -->
+  <polygon class="dec" points="340,452 505,498 340,544 175,498"/>
+  <text class="t" x="340" y="494">Товар активен и есть</text>
+  <text class="t" x="340" y="511">в наличии (available_qty &gt; 0)?</text>
+
+  <path class="line" d="M 505 498 L 590 498" marker-end="url(#arr)"/>
+  <text class="lbl" x="532" y="490">Нет</text>
+  <rect class="err" x="590" y="472" width="265" height="52" rx="6"/>
+  <text class="t" x="722" y="494">Предупреждение:</text>
+  <text class="t" x="722" y="512">«Товар недоступен»</text>
+
+  <path class="line" d="M 340 544 L 340 578" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="566">Да</text>
+
+  <!-- Step 4: Calc total qty -->
+  <rect class="proc" x="175" y="578" width="330" height="54" rx="4"/>
+  <text class="t" x="340" y="601">Найти позицию в cart_items</text>
+  <text class="t" x="340" y="619">итоговое = текущее_в_корзине + qty</text>
+  <path class="line" d="M 340 632 L 340 666" marker-end="url(#arr)"/>
+
+  <!-- Step 5: Check stock -->
+  <polygon class="dec" points="340,666 505,714 340,762 175,714"/>
+  <text class="t" x="340" y="710">итоговое &lt;=</text>
+  <text class="t" x="340" y="727">available_qty?</text>
+
+  <path class="line" d="M 505 714 L 590 714" marker-end="url(#arr)"/>
+  <text class="lbl" x="532" y="706">Нет</text>
+  <rect class="err" x="590" y="688" width="265" height="52" rx="6"/>
+  <text class="t" x="722" y="710">Предупреждение:</text>
+  <text class="t" x="722" y="728">«Превышен остаток на складе»</text>
+
+  <path class="line" d="M 340 762 L 340 796" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="784">Да</text>
+
+  <!-- Step 6: Insert or Update -->
+  <rect class="proc" x="175" y="796" width="330" height="56" rx="4"/>
+  <text class="t" x="340" y="819">Если уже в корзине → UPDATE cart_items</text>
+  <text class="t" x="340" y="838">Иначе → INSERT INTO cart_items</text>
+  <path class="line" d="M 340 852 L 340 886" marker-end="url(#arr)"/>
+
+  <!-- Step 7: Success -->
+  <rect class="ok" x="175" y="886" width="330" height="50" rx="6"/>
+  <text class="t" x="340" y="916">Пересчитать счётчик и сумму корзины</text>
+  <path class="line" d="M 340 936 L 340 970" marker-end="url(#arr)"/>
+
+  <!-- Connect error branches to End -->
+  <path class="line" d="M 855 172 L 885 172 L 885 993 L 452 993" marker-end="url(#arr)"/>
+  <path class="line" d="M 855 374 L 885 374"/>
+  <path class="line" d="M 855 498 L 885 498"/>
+  <path class="line" d="M 855 714 L 885 714"/>
+
+  <!-- End -->
+  <rect class="term" x="230" y="970" width="220" height="46" rx="23"/>
+  <text class="t" x="340" y="998">Конец</text>
+</svg>

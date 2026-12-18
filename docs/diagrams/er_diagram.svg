@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9" fill="none" stroke="#475569" stroke-width="1.6"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="106%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .tbl { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 6; }
+      .hdr { fill: #1e3a5f; rx: 6; }
+      .hdr-txt { fill: #ffffff; font-size: 13px; font-weight: 700; }
+      .col { fill: #1e293b; font-size: 11.5px; }
+      .pk { fill: #b45309; font-weight: 700; font-size: 10.5px; }
+      .fk { fill: #1d4ed8; font-weight: 700; font-size: 10.5px; }
+      .rel { fill: none; stroke: #475569; stroke-width: 1.6; }
+      .card { fill: #334155; font-size: 11px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="820" fill="#ffffff"/>
+  <text x="620" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">ER-диаграмма базы данных «GearRental» (10 таблиц, 3НФ)</text>
+  <text x="620" y="56" text-anchor="middle" font-size="13" fill="#475569">PK — первичный ключ | FK — внешний ключ | Линии показывают связи «один ко многим» (1 : N)</text>
+
+  <!-- Relationship lines (drawn behind boxes) -->
+  <!-- roles -> users -->
+  <path class="rel" d="M 225 140 L 295 140" marker-end="url(#arrow)"/>
+  <text class="card" x="234" y="133">1</text>
+  <text class="card" x="275" y="133">N</text>
+
+  <!-- users -> user_phones -->
+  <path class="rel" d="M 405 268 L 405 330" marker-end="url(#arrow)"/>
+  <text class="card" x="412" y="285">1</text>
+  <text class="card" x="412" y="320">N</text>
+
+  <!-- users -> bookings -->
+  <path class="rel" d="M 520 155 L 620 155 L 620 350 L 660 350" marker-end="url(#arrow)"/>
+  <text class="card" x="530" y="148">1</text>
+  <text class="card" x="640" y="343">N</text>
+
+  <!-- users -> cart_items -->
+  <path class="rel" d="M 520 115 L 660 115" marker-end="url(#arrow)"/>
+  <text class="card" x="530" y="108">1</text>
+  <text class="card" x="640" y="108">N</text>
+
+  <!-- payment_methods -> bookings -->
+  <path class="rel" d="M 225 565 L 620 565 L 620 490 L 660 490" marker-end="url(#arrow)"/>
+  <text class="card" x="235" y="558">1</text>
+  <text class="card" x="640" y="483">N</text>
+
+  <!-- bookings -> booking_items -->
+  <path class="rel" d="M 885 450 L 960 450" marker-end="url(#arrow)"/>
+  <text class="card" x="895" y="443">1</text>
+  <text class="card" x="940" y="443">N</text>
+
+  <!-- Row 1: roles, users, cart_items -->
+  <!-- 1. roles -->
+  <g filter="url(#shadow)" transform="translate(30, 88)">
+    <rect class="tbl" width="195" height="106"/>
+    <rect class="hdr" width="195" height="30"/>
+    <rect fill="#1e3a5f" y="20" width="195" height="10"/>
+    <text class="hdr-txt" x="12" y="20">1. roles</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="col" x="38" y="70">code : TEXT UNIQUE</text>
+    <text class="col" x="38" y="90">name : TEXT</text>
+  </g>
+
+  <!-- 2. users -->
+  <g filter="url(#shadow)" transform="translate(295, 88)">
+    <rect class="tbl" width="225" height="180"/>
+    <rect class="hdr" width="225" height="30"/>
+    <rect fill="#1e3a5f" y="20" width="225" height="10"/>
+    <text class="hdr-txt" x="12" y="20">2. users</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="col" x="38" y="72">username : TEXT UNIQUE</text>
+    <text class="col" x="38" y="94">password_hash : TEXT</text>
+    <text class="col" x="38" y="116">full_name : TEXT</text>
+    <text class="fk" x="12" y="138">FK</text><text class="col" x="38" y="138">role_id → roles.id</text>
+    <text class="col" x="38" y="160">created_at : TEXT</text>
+  </g>
+
+  <!-- 8. cart_items -->
+  <g filter="url(#shadow)" transform="translate(660, 88)">
+    <rect class="tbl" width="225" height="158"/>
+    <rect class="hdr" width="225" height="30"/>
+    <rect fill="#1e3a5f" y="20" width="225" height="10"/>
+    <text class="hdr-txt" x="12" y="20">8. cart_items</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="fk" x="12" y="72">FK</text><text class="col" x="38" y="72">user_id → users.id</text>
+    <text class="fk" x="12" y="94">FK</text><text class="col" x="38" y="94">equipment_id → eq.id</text>
+    <text class="col" x="38" y="116">quantity : INTEGER (&gt;0)</text>
+    <text class="col" x="38" y="138">added_at : TEXT</text>
+  </g>
+
+  <!-- 3. user_phones -->
+  <g filter="url(#shadow)" transform="translate(295, 330)">
+    <rect class="tbl" width="225" height="134"/>
+    <rect class="hdr" width="225" height="30"/>
+    <rect fill="#1e3a5f" y="20" width="225" height="10"/>
+    <text class="hdr-txt" x="12" y="20">3. user_phones</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="fk" x="12" y="72">FK</text><text class="col" x="38" y="72">user_id → users.id</text>
+    <text class="col" x="38" y="94">phone : TEXT</text>
+    <text class="col" x="38" y="116">is_primary : INTEGER</text>
+  </g>
+
+  <!-- 7. payment_methods -->
+  <g filter="url(#shadow)" transform="translate(30, 515)">
+    <rect class="tbl" width="195" height="94"/>
+    <rect class="hdr" width="195" height="30"/>
+    <rect fill="#1e3a5f" y="20" width="195" height="10"/>
+    <text class="hdr-txt" x="12" y="20">7. payment_methods</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="col" x="38" y="72">name : TEXT UNIQUE</text>
+  </g>
+
+  <!-- 9. bookings -->
+  <g filter="url(#shadow)" transform="translate(660, 310)">
+    <rect class="tbl" width="225" height="278"/>
+    <rect class="hdr" width="225" height="30"/>
+    <rect fill="#1e3a5f" y="20" width="225" height="10"/>
+    <text class="hdr-txt" x="12" y="20">9. bookings</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="col" x="38" y="72">booking_code : TEXT UQ</text>
+    <text class="fk" x="12" y="94">FK</text><text class="col" x="38" y="94">user_id → users.id</text>
+    <text class="col" x="38" y="116">booking_date : TEXT</text>
+    <text class="col" x="38" y="138">start_date : TEXT</text>
+    <text class="col" x="38" y="160">end_date : TEXT</text>
+    <text class="col" x="38" y="182">delivery_address : TEXT</text>
+    <text class="fk" x="12" y="204">FK</text><text class="col" x="38" y="204">payment_method_id</text>
+    <text class="col" x="38" y="226">status : TEXT (CHECK)</text>
+    <text class="col" x="38" y="248">total_amount : REAL</text>
+    <text class="col" x="38" y="268">comment : TEXT</text>
+  </g>
+
+  <!-- 10. booking_items -->
+  <g filter="url(#shadow)" transform="translate(960, 375)">
+    <rect class="tbl" width="240" height="156"/>
+    <rect class="hdr" width="240" height="30"/>
+    <rect fill="#1e3a5f" y="20" width="240" height="10"/>
+    <text class="hdr-txt" x="12" y="20">10. booking_items (M:N)</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="fk" x="12" y="72">FK</text><text class="col" x="38" y="72">booking_id → bookings.id</text>
+    <text class="fk" x="12" y="94">FK</text><text class="col" x="38" y="94">equipment_id → eq.id</text>
+    <text class="col" x="38" y="116">quantity : INTEGER (&gt;0)</text>
+    <text class="col" x="38" y="138">price_per_day : REAL (&gt;0)</text>
+  </g>
+
+  <!-- 6. equipment -->
+  <g filter="url(#shadow)" transform="translate(960, 88)">
+    <rect class="tbl" width="240" height="240"/>
+    <rect class="hdr" width="240" height="30"/>
+    <rect fill="#0f766e" y="20" width="240" height="10"/>
+    <text class="hdr-txt" x="12" y="20">6. equipment</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="col" x="38" y="71">sku : TEXT UNIQUE</text>
+    <text class="col" x="38" y="92">name : TEXT</text>
+    <text class="fk" x="12" y="113">FK</text><text class="col" x="38" y="113">category_id → cat.id</text>
+    <text class="fk" x="12" y="134">FK</text><text class="col" x="38" y="134">brand_id → brands.id</text>
+    <text class="col" x="38" y="155">daily_price : REAL (&gt;0)</text>
+    <text class="col" x="38" y="176">deposit : REAL (&gt;=0)</text>
+    <text class="col" x="38" y="197">total_qty / available_qty</text>
+    <text class="col" x="38" y="218">description, is_active</text>
+  </g>
+
+  <!-- equipment -> cart_items -->
+  <path class="rel" d="M 960 155 L 885 155" marker-end="url(#arrow)"/>
+  <text class="card" x="945" y="148">1</text>
+  <text class="card" x="893" y="148">N</text>
+
+  <!-- equipment -> booking_items -->
+  <path class="rel" d="M 1080 328 L 1080 375" marker-end="url(#arrow)"/>
+  <text class="card" x="1087" y="344">1</text>
+  <text class="card" x="1087" y="366">N</text>
+
+  <!-- 4. categories -->
+  <g filter="url(#shadow)" transform="translate(660, 650)">
+    <rect class="tbl" width="225" height="114"/>
+    <rect class="hdr" width="225" height="30"/>
+    <rect fill="#0f766e" y="20" width="225" height="10"/>
+    <text class="hdr-txt" x="12" y="20">4. categories</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="col" x="38" y="72">name : TEXT UNIQUE</text>
+    <text class="col" x="38" y="94">description : TEXT</text>
+  </g>
+
+  <!-- 5. brands -->
+  <g filter="url(#shadow)" transform="translate(960, 650)">
+    <rect class="tbl" width="240" height="114"/>
+    <rect class="hdr" width="240" height="30"/>
+    <rect fill="#0f766e" y="20" width="240" height="10"/>
+    <text class="hdr-txt" x="12" y="20">5. brands</text>
+    <text class="pk" x="12" y="50">PK</text><text class="col" x="38" y="50">id : INTEGER</text>
+    <text class="col" x="38" y="72">name : TEXT UNIQUE</text>
+    <text class="col" x="38" y="94">country : TEXT</text>
+  </g>
+
+  <!-- categories -> equipment (routed neatly around right edge) -->
+  <path class="rel" d="M 885 700 L 925 700 L 925 225 L 960 225" marker-end="url(#arrow)"/>
+  <text class="card" x="892" y="693">1</text>
+  <text class="card" x="940" y="218">N</text>
+
+  <!-- brands -> equipment (routed neatly along far right edge) -->
+  <path class="rel" d="M 1200 700 L 1222 700 L 1222 250 L 1200 250" marker-end="url(#arrow)"/>
+  <text class="card" x="1206" y="693">1</text>
+  <text class="card" x="1206" y="243">N</text>
+
+  <!-- Legend box -->
+  <g transform="translate(30, 650)">
+    <rect width="490" height="114" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="18" y="28" font-size="13" font-weight="700" fill="#0f172a">Примечание к нормализации (1НФ → 2НФ → 3НФ):</text>
+    <text x="18" y="52" font-size="12" fill="#334155">• Телефоны вынесены в отдельную таблицу user_phones (устранена 1НФ-группа).</text>
+    <text x="18" y="74" font-size="12" fill="#334155">• Справочники roles, categories, brands, payment_methods устраняют дубли (2НФ/3НФ).</text>
+    <text x="18" y="96" font-size="12" fill="#334155">• Позиции заказов вынесены в booking_items (связь M:N с фиксацией цены на день заказа).</text>
+  </g>
+</svg>

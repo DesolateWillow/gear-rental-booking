@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 900" width="860" height="900" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9" fill="none" stroke="#334155" stroke-width="1.8"/>
+    </marker>
+    <style>
+      .line { fill: none; stroke: #334155; stroke-width: 1.8; }
+      .term { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+      .io { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+      .proc { fill: #f1f5f9; stroke: #334155; stroke-width: 2; }
+      .ok { fill: #dcfce7; stroke: #15803d; stroke-width: 2; }
+      .err { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; }
+      .dec { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; }
+      .t { font-size: 13px; fill: #0f172a; font-weight: 600; text-anchor: middle; }
+      .lbl { font-size: 12px; fill: #334155; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="860" height="900" fill="#ffffff"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Блок-схема 1: Алгоритм авторизации пользователя</text>
+
+  <!-- Start -->
+  <rect class="term" x="230" y="58" width="220" height="46" rx="23"/>
+  <text class="t" x="340" y="86">Начало</text>
+  <path class="line" d="M 340 104 L 340 132" marker-end="url(#arr)"/>
+
+  <!-- Input -->
+  <polygon class="io" points="210,132 490,132 470,186 190,186"/>
+  <text class="t" x="340" y="156">Ввод логина (username)</text>
+  <text class="t" x="340" y="174">и пароля (password)</text>
+  <path class="line" d="M 340 186 L 340 218" marker-end="url(#arr)"/>
+
+  <!-- Decision 1: Fields filled? -->
+  <polygon class="dec" points="340,218 490,268 340,318 190,268"/>
+  <text class="t" x="340" y="264">Логин и пароль</text>
+  <text class="t" x="340" y="282">заполнены?</text>
+
+  <!-- No branch 1 -->
+  <path class="line" d="M 490 268 L 570 268" marker-end="url(#arr)"/>
+  <text class="lbl" x="515" y="260">Нет</text>
+  <rect class="err" x="570" y="240" width="240" height="56" rx="6"/>
+  <text class="t" x="690" y="264">Ошибка: «Введите</text>
+  <text class="t" x="690" y="282">логин и пароль»</text>
+
+  <!-- Yes branch 1 -->
+  <path class="line" d="M 340 318 L 340 354" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="340">Да</text>
+
+  <!-- Process: Search DB -->
+  <rect class="proc" x="195" y="354" width="290" height="58" rx="4"/>
+  <text class="t" x="340" y="378">Поиск пользователя в БД</text>
+  <text class="t" x="340" y="397">(JOIN users и roles по username)</text>
+  <path class="line" d="M 340 412 L 340 444" marker-end="url(#arr)"/>
+
+  <!-- Decision 2: User found? -->
+  <polygon class="dec" points="340,444 490,494 340,544 190,494"/>
+  <text class="t" x="340" y="490">Пользователь</text>
+  <text class="t" x="340" y="508">найден и хеш верен?</text>
+
+  <!-- No branch 2 -->
+  <path class="line" d="M 490 494 L 570 494" marker-end="url(#arr)"/>
+  <text class="lbl" x="515" y="486">Нет</text>
+  <rect class="err" x="570" y="466" width="240" height="56" rx="6"/>
+  <text class="t" x="690" y="490">Ошибка: «Неверный</text>
+  <text class="t" x="690" y="508">логин или пароль»</text>
+
+  <!-- Connect error boxes to End -->
+  <path class="line" d="M 810 268 L 835 268 L 835 845 L 452 845" marker-end="url(#arr)"/>
+  <path class="line" d="M 810 494 L 835 494"/>
+
+  <!-- Yes branch 2 -->
+  <path class="line" d="M 340 544 L 340 580" marker-end="url(#arr)"/>
+  <text class="lbl" x="352" y="566">Да</text>
+
+  <!-- Process: Session -->
+  <rect class="ok" x="195" y="580" width="290" height="58" rx="4"/>
+  <text class="t" x="340" y="604">Создать сессию пользователя</text>
+  <text class="t" x="340" y="623">(user_id, full_name, role_code)</text>
+  <path class="line" d="M 340 638 L 340 672" marker-end="url(#arr)"/>
+
+  <!-- Role routing -->
+  <polygon class="dec" points="340,672 490,718 340,764 190,718"/>
+  <text class="t" x="340" y="714">Проверка роли</text>
+  <text class="t" x="340" y="732">(admin / manager / client)</text>
+
+  <path class="line" d="M 340 764 L 340 822" marker-end="url(#arr)"/>
+  <text class="lbl" x="350" y="794">Редирект на страницу роли</text>
+
+  <!-- Right side note for routing -->
+  <path class="line" d="M 490 718 L 570 718" marker-end="url(#arr)"/>
+  <rect class="ok" x="570" y="676" width="240" height="84" rx="6"/>
+  <text class="t" x="690" y="700">admin → /admin</text>
+  <text class="t" x="690" y="722">manager → /manager</text>
+  <text class="t" x="690" y="744">client → /catalog</text>
+
+  <!-- End -->
+  <rect class="term" x="230" y="822" width="220" height="46" rx="23"/>
+  <text class="t" x="340" y="850">Конец</text>
+</svg>

@@ -1,0 +1,154 @@
+# Исходники диаграмм в формате Mermaid
+
+## 1. ER-диаграмма (10 таблиц, 3НФ)
+
+```mermaid
+erDiagram
+    ROLES ||--o{ USERS : assigns
+    USERS ||--o{ USER_PHONES : has
+    USERS ||--o{ CART_ITEMS : keeps
+    USERS ||--o{ BOOKINGS : places
+    PAYMENT_METHODS ||--o{ BOOKINGS : used_in
+    BOOKINGS ||--|{ BOOKING_ITEMS : contains
+    EQUIPMENT ||--o{ BOOKING_ITEMS : rented_as
+    EQUIPMENT ||--o{ CART_ITEMS : added_to
+    CATEGORIES ||--o{ EQUIPMENT : groups
+    BRANDS ||--o{ EQUIPMENT : manufactures
+
+    ROLES {
+        int id PK
+        text code UK
+        text name
+    }
+    USERS {
+        int id PK
+        text username UK
+        text password_hash
+        text full_name
+        int role_id FK
+        text created_at
+    }
+    USER_PHONES {
+        int id PK
+        int user_id FK
+        text phone
+        int is_primary
+    }
+    CATEGORIES {
+        int id PK
+        text name UK
+        text description
+    }
+    BRANDS {
+        int id PK
+        text name UK
+        text country
+    }
+    EQUIPMENT {
+        int id PK
+        text sku UK
+        text name
+        int category_id FK
+        int brand_id FK
+        real daily_price
+        real deposit
+        int total_qty
+        int available_qty
+        text description
+        int is_active
+    }
+    PAYMENT_METHODS {
+        int id PK
+        text name UK
+    }
+    CART_ITEMS {
+        int id PK
+        int user_id FK
+        int equipment_id FK
+        int quantity
+        text added_at
+    }
+    BOOKINGS {
+        int id PK
+        text booking_code UK
+        int user_id FK
+        text booking_date
+        text start_date
+        text end_date
+        text delivery_address
+        int payment_method_id FK
+        text status
+        real total_amount
+        text comment
+    }
+    BOOKING_ITEMS {
+        int id PK
+        int booking_id FK
+        int equipment_id FK
+        int quantity
+        real price_per_day
+    }
+```
+
+## 2. Блок-схема авторизации
+
+```mermaid
+flowchart TD
+    A([Начало]) --> B[/Ввод логина и пароля/]
+    B --> C{Поля заполнены?}
+    C -- Нет --> E1[Ошибка: введите логин и пароль]
+    C -- Да --> D[Поиск пользователя в БД]
+    D --> F{Найден и хеш верен?}
+    F -- Нет --> E2[Ошибка: неверный логин или пароль]
+    F -- Да --> G[Создание сессии user_id, role_code]
+    G --> H{Проверка роли}
+    H --> I[admin -> /admin, manager -> /manager, client -> /catalog]
+    E1 --> Z([Конец])
+    E2 --> Z
+    I --> Z
+```
+
+## 3. Блок-схема обновления товара
+
+```mermaid
+flowchart TD
+    A([Начало]) --> B{Роль администратор?}
+    B -- Нет --> E1[403 Недостаточно прав]
+    B -- Да --> C{Товар существует?}
+    C -- Нет --> E2[404 Товар не найден]
+    C -- Да --> D[/Получение новых данных/]
+    D --> F{Данные валидны?}
+    F -- Нет --> E3[Ошибка валидации]
+    F -- Да --> G{Артикул уникален?}
+    G -- Нет --> E4[Ошибка: дубликат артикула]
+    G -- Да --> H[UPDATE equipment + COMMIT]
+    H --> I[Сообщение: товар обновлён]
+    E1 --> Z([Конец])
+    E2 --> Z
+    E3 --> Z
+    E4 --> Z
+    I --> Z
+```
+
+## 4. Блок-схема добавления в корзину
+
+```mermaid
+flowchart TD
+    A([Начало]) --> B{Авторизован?}
+    B -- Нет --> E1[Переход на /login]
+    B -- Да --> C[/equipment_id и qty/]
+    C --> D{qty > 0?}
+    D -- Нет --> E2[Ошибка количества]
+    D -- Да --> F{Товар активен и есть остаток?}
+    F -- Нет --> E3[Предупреждение: недоступен]
+    F -- Да --> G[итоговое = в_корзине + qty]
+    G --> H{итоговое <= available_qty?}
+    H -- Нет --> E4[Предупреждение: превышен остаток]
+    H -- Да --> I[INSERT или UPDATE cart_items]
+    I --> J[Пересчёт суммы и счётчика корзины]
+    E1 --> Z([Конец])
+    E2 --> Z
+    E3 --> Z
+    E4 --> Z
+    J --> Z
+```
