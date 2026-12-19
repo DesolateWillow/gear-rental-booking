@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Новое оборудование' if is_new else 'Редактирование оборудования' }} — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ 'Добавление оборудования' if is_new else 'Редактирование: ' + form.get('name', '') }}</h1>
+    <p class="subtitle">Все числовые поля и уникальность артикула проверяются перед сохранением в БД</p>
+  </div>
+  <a href="{{ url_for('admin_panel') }}" class="btn btn-outline">← Назад в панель</a>
+</div>
+
+<div class="card" style="max-width:780px;">
+  <form method="post" novalidate>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="sku">Артикул (SKU) *</label>
+        <input type="text" id="sku" name="sku" value="{{ form.get('sku', '') }}" placeholder="PH-200">
+      </div>
+      <div class="form-group">
+        <label for="name">Название оборудования *</label>
+        <input type="text" id="name" name="name" value="{{ form.get('name', '') }}" placeholder="Камера Panasonic Lumix S5 II">
+      </div>
+      <div class="form-group">
+        <label for="category_id">Категория *</label>
+        <select id="category_id" name="category_id">
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if form.get('category_id')|string == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="brand_id">Бренд *</label>
+        <select id="brand_id" name="brand_id">
+          {% for br in brands %}
+            <option value="{{ br.id }}" {% if form.get('brand_id')|string == br.id|string %}selected{% endif %}>{{ br.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="daily_price">Цена аренды за сутки (₽) *</label>
+        <input type="number" step="0.01" id="daily_price" name="daily_price" value="{{ form.get('daily_price', '') }}">
+      </div>
+      <div class="form-group">
+        <label for="deposit">Залог (₽)</label>
+        <input type="number" step="0.01" id="deposit" name="deposit" value="{{ form.get('deposit', '0') }}">
+      </div>
+      <div class="form-group">
+        <label for="total_qty">Общее количество на складе *</label>
+        <input type="number" id="total_qty" name="total_qty" value="{{ form.get('total_qty', '1') }}">
+      </div>
+      <div class="form-group">
+        <label for="available_qty">Доступно для аренды *</label>
+        <input type="number" id="available_qty" name="available_qty" value="{{ form.get('available_qty', '1') }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Описание</label>
+      <textarea id="description" name="description" rows="3">{{ form.get('description', '') }}</textarea>
+    </div>
+
+    <label class="checkbox-inline" style="padding-bottom:14px;">
+      <input type="checkbox" name="is_active" value="1" {% if form.get('is_active', 1)|string in ('1', 'true', 'on', 'True') %}checked{% endif %}>
+      Оборудование активно и отображается в каталоге
+    </label>
+
+    <div class="gap-row">
+      <button type="submit" class="btn btn-accent">{{ 'Добавить' if is_new else 'Сохранить изменения' }}</button>
+      <a href="{{ url_for('admin_panel') }}" class="btn btn-outline">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

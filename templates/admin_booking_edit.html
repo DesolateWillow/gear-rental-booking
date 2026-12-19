@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Редактирование заказа {{ booking.booking_code }} — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Редактирование заказа {{ booking.booking_code }}</h1>
+    <p class="subtitle">Клиент: <strong>{{ booking.customer_name }}</strong> (@{{ booking.customer_username }})</p>
+  </div>
+  <a href="{{ url_for('admin_panel') }}" class="btn btn-outline">← Назад в панель</a>
+</div>
+
+<div class="card" style="max-width:780px;">
+  <h3 class="mt-0">Состав заказа</h3>
+  <div class="table-wrap" style="margin-bottom:16px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Оборудование</th>
+          <th>Артикул</th>
+          <th>Кол-во</th>
+          <th>Цена / сутки</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in booking['items'] %}
+          <tr>
+            <td>{{ it.equipment_name }}</td>
+            <td>{{ it.sku }}</td>
+            <td>{{ it.quantity }} шт.</td>
+            <td>{{ "%.0f"|format(it.price_per_day) }} ₽</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form method="post" novalidate>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="start_date">Дата начала аренды</label>
+        <input type="date" id="start_date" name="start_date" value="{{ form.get('start_date', booking.start_date) }}">
+      </div>
+      <div class="form-group">
+        <label for="end_date">Дата окончания аренды</label>
+        <input type="date" id="end_date" name="end_date" value="{{ form.get('end_date', booking.end_date) }}">
+      </div>
+      <div class="form-group">
+        <label for="payment_method_id">Способ оплаты</label>
+        <select id="payment_method_id" name="payment_method_id">
+          {% for pm in payment_methods %}
+            <option value="{{ pm.id }}" {% if form.get('payment_method_id', booking.payment_method_id)|string == pm.id|string %}selected{% endif %}>{{ pm.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="status">Статус заказа</label>
+        <select id="status" name="status">
+          {% for st in booking_statuses %}
+            <option value="{{ st }}" {% if form.get('status', booking.status) == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="delivery_address">Адрес доставки / пункт самовывоза</label>
+      <input type="text" id="delivery_address" name="delivery_address" value="{{ form.get('delivery_address', booking.delivery_address) }}">
+    </div>
+
+    <div class="form-group">
+      <label for="comment">Комментарий</label>
+      <textarea id="comment" name="comment" rows="2">{{ form.get('comment', booking.comment) }}</textarea>
+    </div>
+
+    <p class="muted">При изменении дат итоговая стоимость ({{ "%.0f"|format(booking.total_amount) }} ₽) пересчитывается автоматически.</p>
+
+    <div class="gap-row">
+      <button type="submit" class="btn btn-accent">Сохранить заказ</button>
+      <a href="{{ url_for('admin_panel') }}" class="btn btn-outline">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Панель администратора — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Панель администратора</h1>
+    <p class="subtitle">Полное управление заказами и каталогом оборудования</p>
+  </div>
+  <div class="gap-row">
+    <a href="{{ url_for('admin_equipment_new') }}" class="btn btn-accent">+ Добавить оборудование</a>
+    <a href="{{ url_for('db_status') }}" class="btn btn-outline">Статус БД</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label">Всего бронирований</div>
+    <div class="kpi-value">{{ bookings|length }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Ожидают обработки</div>
+    <div class="kpi-value" style="color:var(--warn);">{{ bookings|selectattr('status', 'equalto', 'Ожидание')|list|length }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Позиций в каталоге</div>
+    <div class="kpi-value">{{ equipment_list|length }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Активных позиций</div>
+    <div class="kpi-value" style="color:var(--ok);">{{ equipment_list|selectattr('is_active', 'equalto', 1)|list|length }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="mt-0" style="color:var(--primary); font-size:1.25rem;">Управление заказами</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Код</th>
+          <th>Клиент</th>
+          <th>Период</th>
+          <th>Адрес / Оплата</th>
+          <th>Сумма</th>
+          <th>Статус</th>
+          <th class="text-right">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td><strong>{{ b.booking_code }}</strong></td>
+            <td>{{ b.customer_name }}<br><span class="muted">@{{ b.customer_username }}</span></td>
+            <td>{{ b.start_date }} — {{ b.end_date }}<br><span class="muted">{{ b.rental_days }} дн.</span></td>
+            <td>{{ b.delivery_address }}<br><span class="muted">{{ b.payment_method_name }}</span></td>
+            <td><strong>{{ "%.0f"|format(b.total_amount) }} ₽</strong></td>
+            <td>
+              {% if b.status == 'Завершён' %}
+                <span class="badge badge-ok">{{ b.status }}</span>
+              {% elif b.status == 'Отменён' %}
+                <span class="badge badge-danger">{{ b.status }}</span>
+              {% elif b.status == 'Выдан' %}
+                <span class="badge badge-info">{{ b.status }}</span>
+              {% else %}
+                <span class="badge badge-warn">{{ b.status }}</span>
+              {% endif %}
+            </td>
+            <td class="text-right">
+              <a href="{{ url_for('admin_booking_edit', booking_id=b.id) }}" class="btn btn-sm btn-primary">Изменить</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="muted" style="text-align:center;">Заказы отсутствуют.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="page-header" style="margin-bottom:12px;">
+    <h2 class="mt-0 mb-0" style="color:var(--primary); font-size:1.25rem;">Каталог оборудования</h2>
+    <a href="{{ url_for('admin_equipment_new') }}" class="btn btn-sm btn-accent">+ Новая позиция</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Артикул</th>
+          <th>Название</th>
+          <th>Категория / Бренд</th>
+          <th>Цена / Залог</th>
+          <th>Остаток</th>
+          <th>Статус</th>
+          <th class="text-right">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in equipment_list %}
+          <tr>
+            <td><strong>{{ item.sku }}</strong></td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.category_name }}<br><span class="muted">{{ item.brand_name }}</span></td>
+            <td>{{ "%.0f"|format(item.daily_price) }} ₽<br><span class="muted">залог {{ "%.0f"|format(item.deposit) }} ₽</span></td>
+            <td>{{ item.available_qty }} / {{ item.total_qty }}</td>
+            <td>
+              {% if item.is_active %}
+                <span class="badge badge-ok">Активна</span>
+              {% else %}
+                <span class="badge badge-muted">Скрыта</span>
+              {% endif %}
+            </td>
+            <td class="text-right">
+              <div class="gap-row" style="justify-content:flex-end;">
+                <a href="{{ url_for('admin_equipment_edit', equipment_id=item.id) }}" class="btn btn-sm btn-outline">Редактировать</a>
+                <form method="post" action="{{ url_for('admin_equipment_delete', equipment_id=item.id) }}" data-confirm="Удалить или скрыть оборудование «{{ item.name }}»?">
+                  <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

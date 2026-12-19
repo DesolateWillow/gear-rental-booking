@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Панель менеджера — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Панель менеджера</h1>
+    <p class="subtitle">Обработка бронирований, смена статусов и корректировка складских остатков</p>
+  </div>
+  <a href="{{ url_for('catalog') }}" class="btn btn-outline">← В каталог</a>
+</div>
+
+<div class="card">
+  <div class="page-header" style="margin-bottom:12px;">
+    <h2 class="mt-0 mb-0" style="color:var(--primary); font-size:1.25rem;">Все бронирования ({{ bookings|length }})</h2>
+    <form method="get" action="{{ url_for('manager_panel') }}" class="inline-form">
+      <select name="status" style="width:auto;">
+        <option value="">Все статусы</option>
+        {% for st in booking_statuses %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">Фильтр</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Код</th>
+          <th>Клиент</th>
+          <th>Период аренды</th>
+          <th>Состав заказа</th>
+          <th>Сумма</th>
+          <th>Текущий статус</th>
+          <th>Изменить статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td><strong>{{ b.booking_code }}</strong><br><span class="muted">{{ b.booking_date }}</span></td>
+            <td>{{ b.customer_name }}<br><span class="muted">{{ b.delivery_address }}</span></td>
+            <td>{{ b.start_date }} — {{ b.end_date }}<br><span class="muted">{{ b.rental_days }} дн. · {{ b.payment_method_name }}</span></td>
+            <td>
+              {% for it in b['items'] %}
+                <div class="muted">{{ it.equipment_name }} × {{ it.quantity }}</div>
+              {% endfor %}
+            </td>
+            <td><strong>{{ "%.0f"|format(b.total_amount) }} ₽</strong></td>
+            <td>
+              {% if b.status == 'Завершён' %}
+                <span class="badge badge-ok">{{ b.status }}</span>
+              {% elif b.status == 'Отменён' %}
+                <span class="badge badge-danger">{{ b.status }}</span>
+              {% elif b.status == 'Выдан' %}
+                <span class="badge badge-info">{{ b.status }}</span>
+              {% else %}
+                <span class="badge badge-warn">{{ b.status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('manager_update_booking_status', booking_id=b.id) }}" class="inline-form">
+                <select name="status" style="width:auto; padding:5px 8px;">
+                  {% for st in booking_statuses %}
+                    <option value="{{ st }}" {% if b.status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-accent">Сохранить</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="muted" style="text-align:center;">Бронирования не найдены.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="mt-0" style="color:var(--primary); font-size:1.25rem;">Складские остатки оборудования</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Артикул</th>
+          <th>Название</th>
+          <th>Категория</th>
+          <th>Цена / сутки</th>
+          <th>Всего / Доступно</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in equipment_list %}
+          <tr>
+            <td><strong>{{ item.sku }}</strong></td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.category_name }}</td>
+            <td>{{ "%.0f"|format(item.daily_price) }} ₽</td>
+            <td>
+              <form method="post" action="{{ url_for('manager_update_stock', equipment_id=item.id) }}" class="inline-form">
+                <input type="number" name="total_qty" value="{{ item.total_qty }}" min="0" style="width:68px; padding:5px 7px;" title="Всего">
+                <span>/</span>
+                <input type="number" name="available_qty" value="{{ item.available_qty }}" min="0" style="width:68px; padding:5px 7px;" title="Доступно">
+                <button type="submit" class="btn btn-sm btn-outline">Обновить</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
