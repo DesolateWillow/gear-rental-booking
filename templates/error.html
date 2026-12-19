@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }} — GearRental{% endblock %}
+
+{% block content %}
+<div class="auth-wrap" style="max-width:560px;">
+  <div class="card" style="text-align:center; padding:34px 28px;">
+    <div style="font-size:3rem; font-weight:800; color:var(--danger); line-height:1;">{{ code }}</div>
+    <h1 style="margin:12px 0 8px; color:var(--primary); font-size:1.45rem;">{{ title }}</h1>
+    <p class="muted" style="margin-bottom:22px;">{{ message }}</p>
+    <div class="gap-row" style="justify-content:center;">
+      <a href="{{ url_for('catalog') }}" class="btn btn-primary">Вернуться в каталог</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline">Страница входа</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
