@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}GearRental — Бронирование оборудования{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="{{ url_for('catalog') }}">Gear<span>Rental</span></a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('catalog') }}" class="{% if request.endpoint in ('catalog', 'equipment_detail') %}active{% endif %}">Каталог</a>
+        {% if current_user %}
+          <a href="{{ url_for('cart_view') }}" class="{% if request.endpoint == 'cart_view' %}active{% endif %}">
+            Корзина{% if cart_count > 0 %} ({{ cart_count }}){% endif %}
+          </a>
+          <a href="{{ url_for('my_bookings') }}" class="{% if request.endpoint == 'my_bookings' %}active{% endif %}">Мои бронирования</a>
+          {% if current_user.role_code in ('manager', 'admin') %}
+            <a href="{{ url_for('manager_panel') }}" class="{% if request.endpoint == 'manager_panel' %}active{% endif %}">Менеджер</a>
+          {% endif %}
+          {% if current_user.role_code == 'admin' %}
+            <a href="{{ url_for('admin_panel') }}" class="{% if request.endpoint and request.endpoint.startswith('admin_') %}active{% endif %}">Администратор</a>
+          {% endif %}
+        {% endif %}
+        <a href="{{ url_for('db_status') }}" class="{% if request.endpoint == 'db_status' %}active{% endif %}">Статус БД</a>
+      </nav>
+
+      <div class="nav-user">
+        {% if current_user %}
+          <span class="user-label">{{ current_user.full_name }}</span>
+          <span class="role-badge">{{ current_user.role_name }}</span>
+          <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline" style="color:#fff; background:transparent; border-color:rgba(255,255,255,0.4);">Выйти</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Вход</a>
+          <a href="{{ url_for('register') }}">Регистрация</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    GearRental — бронирование оборудования напрокат
+  </footer>
+
+  <dialog id="confirmModal" class="confirm-dialog">
+    <p id="confirmText" class="confirm-text"></p>
+    <div class="confirm-actions">
+      <button type="button" id="confirmCancel" class="btn btn-outline">Отмена</button>
+      <button type="button" id="confirmOk" class="btn btn-danger">Подтвердить</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const modal = document.getElementById("confirmModal");
+      const textEl = document.getElementById("confirmText");
+      const okBtn = document.getElementById("confirmOk");
+      const cancelBtn = document.getElementById("confirmCancel");
+      let pendingForm = null;
+
+      document.addEventListener("submit", function (e) {
+        const form = e.target;
+        const msg = form.getAttribute("data-confirm");
+        if (msg && !form.dataset.confirmed) {
+          e.preventDefault();
+          pendingForm = form;
+          textEl.textContent = msg;
+          modal.showModal();
+        }
+      });
+
+      okBtn.addEventListener("click", function () {
+        if (pendingForm) {
+          pendingForm.dataset.confirmed = "1";
+          const f = pendingForm;
+          pendingForm = null;
+          modal.close();
+          f.submit();
+        }
+      });
+
+      cancelBtn.addEventListener("click", function () {
+        pendingForm = null;
+        modal.close();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Корзина — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Корзина и оформление бронирования</h1>
+    <p class="subtitle">Проверьте состав заказа, укажите даты аренды и способ оплаты</p>
+  </div>
+  <div class="gap-row">
+    <a href="{{ url_for('catalog') }}" class="btn btn-outline">← Продолжить выбор</a>
+    {% if cart['items'] %}
+      <form method="post" action="{{ url_for('cart_clear') }}" data-confirm="Очистить корзину полностью? Это действие нельзя отменить.">
+        <button type="submit" class="btn btn-danger">Очистить корзину</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if cart['items'] %}
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Оборудование</th>
+            <th>Артикул</th>
+            <th>Цена / сутки</th>
+            <th>Доступно</th>
+            <th>Количество</th>
+            <th>Сумма / сутки</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart['items'] %}
+            <tr>
+              <td>
+                <strong>{{ item.name }}</strong><br>
+                <span class="muted">{{ item.category_name }} · {{ item.brand_name }}</span>
+              </td>
+              <td>{{ item.sku }}</td>
+              <td>{{ "%.0f"|format(item.daily_price) }} ₽</td>
+              <td>{{ item.available_qty }} шт.</td>
+              <td>
+                <form method="post" action="{{ url_for('cart_update') }}" class="inline-form">
+                  <input type="hidden" name="equipment_id" value="{{ item.equipment_id }}">
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="0" style="width:72px; padding:6px 8px;">
+                  <button type="submit" class="btn btn-sm btn-outline">Обновить</button>
+                </form>
+              </td>
+              <td><strong>{{ "%.0f"|format(item.line_daily_total) }} ₽</strong></td>
+              <td class="text-right">
+                <form method="post" action="{{ url_for('cart_remove') }}" data-confirm="Удалить позицию из корзины?">
+                  <input type="hidden" name="equipment_id" value="{{ item.equipment_id }}">
+                  <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="summary-row">
+      <div class="muted">Всего единиц оборудования: <strong>{{ cart['items_count'] }}</strong></div>
+      <div>
+        Итого в сутки: <strong style="color:var(--accent); font-size:1.15rem;">{{ "%.0f"|format(cart['daily_total']) }} ₽</strong>
+        &nbsp;|&nbsp;
+        Суммарный залог: <strong>{{ "%.0f"|format(cart['total_deposit']) }} ₽</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="mt-0" style="color:var(--primary); font-size:1.25rem;">Оформление заказа</h2>
+    <form method="post" action="{{ url_for('checkout') }}" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="start_date">Дата начала аренды</label>
+          <input type="date" id="start_date" name="start_date" value="{{ form.get('start_date', default_start) }}">
+        </div>
+        <div class="form-group">
+          <label for="end_date">Дата окончания аренды</label>
+          <input type="date" id="end_date" name="end_date" value="{{ form.get('end_date', default_end) }}">
+        </div>
+        <div class="form-group">
+          <label for="payment_method_id">Способ оплаты</label>
+          <select id="payment_method_id" name="payment_method_id">
+            {% for pm in payment_methods %}
+              <option value="{{ pm.id }}" {% if form.get('payment_method_id') == pm.id|string %}selected{% endif %}>{{ pm.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="delivery_address">Адрес доставки или пункт самовывоза</label>
+        <input type="text" id="delivery_address" name="delivery_address" value="{{ form.get('delivery_address', '') }}" placeholder="Например: ул. Ленина, 10-15 или Самовывоз (ул. Садовая, 4)">
+      </div>
+      <div class="form-group">
+        <label for="comment">Комментарий к бронированию (необязательно)</label>
+        <textarea id="comment" name="comment" rows="2" placeholder="Пожелания по времени получения или комплектации">{{ form.get('comment', '') }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-accent">Оформить бронирование</button>
+    </form>
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:36px;">
+    <h3 class="mt-0">Корзина пуста</h3>
+    <p class="muted">Добавьте нужное оборудование из каталога, чтобы оформить бронирование.</p>
+    <a href="{{ url_for('catalog') }}" class="btn btn-primary">Открыть каталог</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Подключение к БД — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Состояние подключения к базе данных</h1>
+    <p class="subtitle">Проверка соединения с SQLite, внешних ключей и количества записей во всех таблицах</p>
+  </div>
+  <a href="{{ url_for('catalog') }}" class="btn btn-outline">← В каталог</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label">Статус подключения</div>
+    <div class="kpi-value" style="color:var(--ok);">OK</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Версия SQLite</div>
+    <div class="kpi-value">{{ status.sqlite_version }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Внешние ключи (FK)</div>
+    <div class="kpi-value" style="color:{% if status.foreign_keys_enabled %}var(--ok){% else %}var(--danger){% endif %};">
+      {% if status.foreign_keys_enabled %}ВКЛ{% else %}ВЫКЛ{% endif %}
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Количество таблиц</div>
+    <div class="kpi-value">{{ status.table_count }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <p class="muted mt-0">Путь к файлу БД: <code>{{ status.db_path }}</code></p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Имя таблицы</th>
+          <th>Количество записей</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tbl, cnt in status.table_counts.items() %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ tbl }}</strong></td>
+            <td>{{ cnt }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

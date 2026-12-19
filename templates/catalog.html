@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Каталог оборудования — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Каталог оборудования</h1>
+    <p class="subtitle">Найдено позиций: <strong>{{ items|length }}</strong> — фототехника, звук, свет, строительный инструмент</p>
+  </div>
+  {% if current_user %}
+    <a href="{{ url_for('cart_view') }}" class="btn btn-accent">Перейти в корзину ({{ cart_count }})</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('catalog') }}" class="filter-bar">
+    <div>
+      <label for="search">Поиск (название, артикул, бренд)</label>
+      <input type="text" id="search" name="q" value="{{ filters.q }}" placeholder="Например: камера, Sony, PH-101">
+    </div>
+    <div>
+      <label for="category">Категория</label>
+      <select id="category" name="category">
+        <option value="">Все категории</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if filters.category == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="brand">Бренд</label>
+      <select id="brand" name="brand">
+        <option value="">Все бренды</option>
+        {% for br in brands %}
+          <option value="{{ br.id }}" {% if filters.brand == br.id|string %}selected{% endif %}>{{ br.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="sort">Сортировка</label>
+      <select id="sort" name="sort">
+        <option value="name_asc" {% if filters.sort == 'name_asc' %}selected{% endif %}>Название (А–Я)</option>
+        <option value="name_desc" {% if filters.sort == 'name_desc' %}selected{% endif %}>Название (Я–А)</option>
+        <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Цена (по возрастанию)</option>
+        <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Цена (по убыванию)</option>
+        <option value="avail_desc" {% if filters.sort == 'avail_desc' %}selected{% endif %}>По наличию</option>
+      </select>
+    </div>
+    <label class="checkbox-inline">
+      <input type="checkbox" name="available" value="1" {% if filters.available %}checked{% endif %}>
+      В наличии
+    </label>
+    <div class="gap-row">
+      <button type="submit" class="btn btn-primary">Применить</button>
+      <a href="{{ url_for('catalog') }}" class="btn btn-outline">Сбросить</a>
+    </div>
+  </form>
+</div>
+
+{% if items %}
+  <div class="grid-cards">
+    {% for item in items %}
+      <article class="eq-card">
+        <div>
+          <div class="gap-row" style="justify-content:space-between;">
+            <span class="badge badge-info">{{ item.category_name }}</span>
+            {% if item.available_qty > 0 %}
+              <span class="badge badge-ok">В наличии: {{ item.available_qty }} / {{ item.total_qty }}</span>
+            {% else %}
+              <span class="badge badge-danger">Нет в наличии</span>
+            {% endif %}
+          </div>
+          <h3><a href="{{ url_for('equipment_detail', equipment_id=item.id) }}" style="color:inherit; text-decoration:none;">{{ item.name }}</a></h3>
+          <div class="eq-meta">Бренд: {{ item.brand_name }} · Артикул: <strong>{{ item.sku }}</strong></div>
+          <p class="muted" style="margin:8px 0 6px;">{{ item.description }}</p>
+          <div class="eq-price">{{ "%.0f"|format(item.daily_price) }} ₽ / сутки</div>
+          <div class="eq-meta">Залог: {{ "%.0f"|format(item.deposit) }} ₽</div>
+        </div>
+
+        <div class="eq-actions">
+          <a href="{{ url_for('equipment_detail', equipment_id=item.id) }}" class="btn btn-sm btn-outline">Подробнее</a>
+          {% if current_user %}
+            <form method="post" action="{{ url_for('cart_add') }}">
+              <input type="hidden" name="equipment_id" value="{{ item.id }}">
+              <input type="hidden" name="next" value="{{ request.full_path }}">
+              <input type="number" name="quantity" value="1" min="1" aria-label="Количество">
+              <button type="submit" class="btn btn-sm btn-accent" style="flex:1;" {% if item.available_qty == 0 %}disabled{% endif %}>
+                В корзину
+              </button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-sm btn-primary" style="flex:1;">Войти для заказа</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:36px;">
+    <h3 class="mt-0">Ничего не найдено</h3>
+    <p class="muted">По заданным критериям поиска и фильтрации оборудование отсутствует.</p>
+    <a href="{{ url_for('catalog') }}" class="btn btn-primary">Показать весь каталог</a>
+  </div>
+{% endif %}
+{% endblock %}

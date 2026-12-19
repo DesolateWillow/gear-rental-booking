@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Мои бронирования — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Мои бронирования</h1>
+    <p class="subtitle">История и статусы ваших заказов на аренду оборудования</p>
+  </div>
+  <a href="{{ url_for('catalog') }}" class="btn btn-primary">Новое бронирование</a>
+</div>
+
+{% if bookings %}
+  {% for b in bookings %}
+    <div class="card">
+      <div class="page-header" style="margin-bottom:10px;">
+        <div>
+          <strong style="font-size:1.1rem; color:var(--primary);">Заказ {{ b.booking_code }}</strong>
+          <span class="muted"> · оформлен {{ b.booking_date }}</span>
+        </div>
+        <div class="gap-row">
+          {% if b.status == 'Завершён' %}
+            <span class="badge badge-ok">{{ b.status }}</span>
+          {% elif b.status == 'Отменён' %}
+            <span class="badge badge-danger">{{ b.status }}</span>
+          {% elif b.status == 'Выдан' %}
+            <span class="badge badge-info">{{ b.status }}</span>
+          {% else %}
+            <span class="badge badge-warn">{{ b.status }}</span>
+          {% endif %}
+          {% if b.status in ('Ожидание', 'Подтверждён') %}
+            <form method="post" action="{{ url_for('cancel_my_booking', booking_id=b.id) }}" data-confirm="Отменить бронирование {{ b.booking_code }}? Оборудование вернётся на склад.">
+              <button type="submit" class="btn btn-sm btn-danger">Отменить</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <p class="muted" style="margin:0 0 10px;">
+        Период аренды: <strong>{{ b.start_date }} — {{ b.end_date }}</strong> ({{ b.rental_days }} дн.) ·
+        Адрес: <strong>{{ b.delivery_address }}</strong> ·
+        Оплата: <strong>{{ b.payment_method_name }}</strong>
+        {% if b.comment %}<br>Комментарий: {{ b.comment }}{% endif %}
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Позиция</th>
+              <th>Артикул</th>
+              <th>Категория</th>
+              <th>Кол-во</th>
+              <th>Цена / сутки</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in b['items'] %}
+              <tr>
+                <td>{{ it.equipment_name }}</td>
+                <td>{{ it.sku }}</td>
+                <td>{{ it.category_name }}</td>
+                <td>{{ it.quantity }} шт.</td>
+                <td>{{ "%.0f"|format(it.price_per_day) }} ₽</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="text-right" style="margin-top:10px;">
+        Итоговая стоимость аренды: <strong style="color:var(--accent); font-size:1.1rem;">{{ "%.0f"|format(b.total_amount) }} ₽</strong>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="card" style="text-align:center; padding:36px;">
+    <h3 class="mt-0">У вас пока нет бронирований</h3>
+    <p class="muted">Перейдите в каталог, выберите оборудование и оформите первый заказ.</p>
+    <a href="{{ url_for('catalog') }}" class="btn btn-primary">Перейти в каталог</a>
+  </div>
+{% endif %}
+{% endblock %}

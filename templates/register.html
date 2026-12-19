@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — GearRental{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card">
+    <h1 class="mt-0" style="color:var(--primary); font-size:1.5rem;">Регистрация клиента</h1>
+    <p class="subtitle" style="margin-bottom:16px;">Создайте аккаунт для сборки корзины и оформления бронирований</p>
+
+    <form method="post" action="{{ url_for('register') }}" novalidate>
+      <div class="form-group">
+        <label for="full_name">ФИО</label>
+        <input type="text" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" placeholder="Иванов Иван Иванович">
+      </div>
+      <div class="form-group">
+        <label for="username">Логин (минимум 3 символа)</label>
+        <input type="text" id="username" name="username" value="{{ form.get('username', '') }}" placeholder="ivan_pro">
+      </div>
+      <div class="form-group">
+        <label for="phone">Телефон</label>
+        <input type="text" id="phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="+7-900-123-4567">
+      </div>
+      <div class="form-group">
+        <label for="password">Пароль (минимум 4 символа)</label>
+        <input type="password" id="password" name="password">
+      </div>
+      <div class="form-group">
+        <label for="password_confirm">Повторите пароль</label>
+        <input type="password" id="password_confirm" name="password_confirm">
+      </div>
+      <button type="submit" class="btn btn-accent" style="width:100%;">Зарегистрироваться</button>
+    </form>
+
+    <p class="muted" style="text-align:center; margin-top:14px; margin-bottom:0;">
+      Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

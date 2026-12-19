@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — GearRental{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ item.name }}</h1>
+    <p class="subtitle">{{ item.category_name }} · {{ item.brand_name }} · Артикул: <strong>{{ item.sku }}</strong></p>
+  </div>
+  <a href="{{ url_for('catalog') }}" class="btn btn-outline">← Назад в каталог</a>
+</div>
+
+<div class="card">
+  <div class="form-grid">
+    <div>
+      <h3 class="mt-0">Описание и характеристики</h3>
+      <p>{{ item.description or 'Описание не указано.' }}</p>
+      <table>
+        <tr><th>Категория</th><td>{{ item.category_name }}</td></tr>
+        <tr><th>Бренд</th><td>{{ item.brand_name }}</td></tr>
+        <tr><th>Артикул (SKU)</th><td>{{ item.sku }}</td></tr>
+        <tr><th>Статус позиции</th><td>{% if item.is_active %}<span class="badge badge-ok">Активна</span>{% else %}<span class="badge badge-muted">Скрыта</span>{% endif %}</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 class="mt-0">Условия аренды</h3>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="kpi">
+          <div class="kpi-label">Стоимость аренды</div>
+          <div class="kpi-value" style="color:var(--accent);">{{ "%.0f"|format(item.daily_price) }} ₽/сут</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Залог за единицу</div>
+          <div class="kpi-value">{{ "%.0f"|format(item.deposit) }} ₽</div>
+        </div>
+      </div>
+
+      <p>
+        Наличие на складе:
+        {% if item.available_qty > 0 %}
+          <span class="badge badge-ok">Доступно {{ item.available_qty }} из {{ item.total_qty }} шт.</span>
+        {% else %}
+          <span class="badge badge-danger">Нет в наличии (0 из {{ item.total_qty }} шт.)</span>
+        {% endif %}
+      </p>
+
+      {% if current_user %}
+        <form method="post" action="{{ url_for('cart_add') }}" class="gap-row">
+          <input type="hidden" name="equipment_id" value="{{ item.id }}">
+          <input type="hidden" name="next" value="{{ url_for('equipment_detail', equipment_id=item.id) }}">
+          <div style="width:110px;">
+            <label for="quantity">Количество</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1">
+          </div>
+          <div style="padding-top:22px;">
+            <button type="submit" class="btn btn-accent" {% if not item.is_active or item.available_qty == 0 %}disabled{% endif %}>
+              Добавить в корзину
+            </button>
+          </div>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Войдите, чтобы добавить в корзину</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
