@@ -220,6 +220,41 @@ class TestGearRentalBlackbox(unittest.TestCase):
         self.assertEqual(deleted.status_code, 200)
         self.assertIn("полностью удалено", deleted.get_data(as_text=True))
 
+    def test_admin_can_edit_booking_items(self):
+        self._login("admin", "admin123")
+        from db import get_connection
+        with self.app.app_context():
+            conn = get_connection(self.db_path)
+            booking = conn.execute("SELECT id, start_date, end_date, payment_method_id, delivery_address, status FROM bookings ORDER BY id LIMIT 1").fetchone()
+            self.assertIsNotNone(booking)
+            item = conn.execute("SELECT equipment_id, quantity FROM booking_items WHERE booking_id = ? ORDER BY id LIMIT 1", (booking["id"],)).fetchone()
+            before = conn.execute("SELECT available_qty FROM equipment WHERE id = ?", (item["equipment_id"],)).fetchone()["available_qty"]
+            conn.close()
+        page = self.client.get(f"/admin/bookings/{booking['id']}/edit")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("item_quantity_", page.get_data(as_text=True))
+        response = self.client.post(f"/admin/bookings/{booking['id']}/edit", data={
+            "start_date": booking["start_date"], "end_date": booking["end_date"],
+            "payment_method_id": str(booking["payment_method_id"]), "delivery_address": booking["delivery_address"],
+            "status": booking["status"], "comment": "", f"item_quantity_{item['equipment_id']}": str(item["quantity"] + 1),
+        }, follow_redirects=True)
+        self.assertEqual(response.status_code, 200)
+        with self.app.app_context():
+            conn = get_connection(self.db_path)
+            changed = conn.execute("SELECT quantity FROM booking_items WHERE booking_id = ? AND equipment_id = ?", (booking["id"], item["equipment_id"])).fetchone()
+            after = conn.execute("SELECT available_qty FROM equipment WHERE id = ?", (item["equipment_id"],)).fetchone()["available_qty"]
+            self.assertEqual(changed["quantity"], item["quantity"] + 1)
+            if booking["status"] in ("Ожидание", "Подтверждён", "Выдан"):
+                self.assertEqual(after, before - 1)
+            else:
+                self.assertEqual(after, before)
+            conn.close()
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
+
+
+

@@ -506,49 +506,29 @@ def create_app(db_path=None):
             booking = services.get_booking_details(conn, booking_id)
         except services.NotFoundError:
             abort(404)
-
+        form = request.form if request.method == "POST" else {}
         if request.method == "POST":
-            form = request.form
+            items = []
+            for item in booking["items"]:
+                quantity = form.get(f"item_quantity_{item['equipment_id']}", str(item["quantity"]))
+                if quantity != "0":
+                    items.append({"equipment_id": item["equipment_id"], "quantity": quantity})
+            action = form.get("action", "save")
+            added_id = form.get("add_equipment_id", "").strip()
+            if action == "add" and added_id:
+                items.append({"equipment_id": added_id, "quantity": form.get("add_quantity", "1")})
             try:
-                updated = services.update_booking_admin(
-                    conn,
-                    actor_role=user["role_code"],
-                    booking_id=booking_id,
-                    start_date=form.get("start_date", ""),
-                    end_date=form.get("end_date", ""),
-                    delivery_address=form.get("delivery_address", ""),
-                    payment_method_id=form.get("payment_method_id", ""),
-                    status=form.get("status", ""),
-                    comment=form.get("comment", ""),
-                )
-                flash(
-                    f"Заказ {updated['booking_code']} сохранён (итого: {updated['total_amount']:.0f} ₽).",
-                    "success",
-                )
+                if action == "add" and not added_id:
+                    raise services.ValidationError("Сначала выберите оборудование для добавления.")
+                updated = services.update_booking_admin(conn, user["role_code"], booking_id, form.get("start_date", ""), form.get("end_date", ""), form.get("delivery_address", ""), form.get("payment_method_id", ""), form.get("status", ""), form.get("comment", ""), items)
+                if action == "add":
+                    flash(f"Оборудование добавлено в заказ {updated['booking_code']}.", "success")
+                    return redirect(url_for("admin_booking_edit", booking_id=booking_id))
+                flash(f"Заказ {updated['booking_code']} сохранён (итого: {updated['total_amount']:.0f} ₽).", "success")
                 return redirect(url_for("admin_panel"))
             except services.AppError as exc:
                 flash(str(exc), "danger")
-                return (
-                    render_template(
-                        "admin_booking_edit.html",
-                        booking=booking,
-                        form=form,
-                        payment_methods=services.list_payment_methods(conn),
-                    ),
-                    400,
-                )
-
-        return render_template(
-            "admin_booking_edit.html",
-            booking=booking,
-            form={},
-            payment_methods=services.list_payment_methods(conn),
-        )
-
-    # ------------------------------------------------------------------
-    # Диагностика подключения к БД
-    # ------------------------------------------------------------------
-
+        return render_template("admin_booking_edit.html", booking=booking, form=form, payment_methods=services.list_payment_methods(conn), booking_statuses=config.BOOKING_STATUSES, equipment=services.list_equipment(conn))
     @app.route("/db-status")
     def db_status():
         try:

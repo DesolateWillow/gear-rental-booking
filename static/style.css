@@ -417,3 +417,22 @@ th {
   justify-content: flex-end;
   gap: 10px;
 }
+.add-equipment-panel {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 130px auto;
+  gap: 12px;
+  align-items: end;
+  padding: 14px;
+  margin: 16px 0 20px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.add-equipment-panel .form-group { margin-bottom: 0; }
+.add-equipment-panel .btn { margin-bottom: 14px; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .add-equipment-panel { grid-template-columns: 1fr; }
+  .add-equipment-panel .btn { margin-bottom: 0; }
+}

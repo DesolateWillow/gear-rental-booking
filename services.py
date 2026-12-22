@@ -688,67 +688,71 @@ def update_booking_status(conn, actor_role, booking_id, new_status, comment=None
     return get_booking_details(conn, booking_id)
 
 
-def update_booking_admin(
-    conn,
-    actor_role,
-    booking_id,
-    start_date,
-    end_date,
-    delivery_address,
-    payment_method_id,
-    status,
-    comment="",
-):
+def update_booking_admin(conn, actor_role, booking_id, start_date, end_date, delivery_address, payment_method_id, status, comment="", items=None):
     if actor_role != "admin":
-        raise PermissionDeniedError("Полное редактирование заказов доступно только администратору.")
-
+        raise PermissionDeniedError("Full booking editing is admin-only.")
     booking = get_booking_details(conn, booking_id)
     clean_start, clean_end, rental_days = parse_rental_dates(start_date, end_date)
-    clean_address = (delivery_address or "").strip()
-    if not clean_address:
-        raise ValidationError("Адрес доставки не может быть пустым.")
-
+    address = (delivery_address or "").strip()
+    if not address:
+        raise ValidationError("Delivery address cannot be empty.")
     try:
         pm_id = int(payment_method_id)
     except (TypeError, ValueError) as exc:
-        raise ValidationError("Выберите корректный способ оплаты.") from exc
-
+        raise ValidationError("Choose a valid payment method.") from exc
     if not conn.execute("SELECT 1 FROM payment_methods WHERE id = ?", (pm_id,)).fetchone():
-        raise ValidationError("Способ оплаты не найден.")
-
-    daily_sum = sum(item["price_per_day"] * item["quantity"] for item in booking["items"])
-    new_total = round(daily_sum * rental_days, 2)
+        raise ValidationError("Payment method not found.")
+    old = {item["equipment_id"]: item["quantity"] for item in booking["items"]}
+    desired = dict(old)
+    equipment = {}
+    if items is not None:
+        desired = {}
+        for entry in items:
+            try:
+                eid, qty = int(entry["equipment_id"]), int(entry["quantity"])
+            except (TypeError, ValueError, KeyError) as exc:
+                raise ValidationError("Invalid booking item or quantity.") from exc
+            if eid < 1 or qty < 1:
+                raise ValidationError("Quantity must be greater than zero.")
+            desired[eid] = desired.get(eid, 0) + qty
+        if not desired:
+            raise ValidationError("A booking must contain at least one item.")
+        for eid in desired:
+            row = conn.execute("SELECT id, name, daily_price, available_qty, is_active FROM equipment WHERE id = ?", (eid,)).fetchone()
+            if not row:
+                raise ValidationError("Equipment not found.")
+            equipment[eid] = dict(row)
+        for eid in set(old) - set(equipment):
+            row = conn.execute("SELECT id, name, daily_price, available_qty, is_active FROM equipment WHERE id = ?", (eid,)).fetchone()
+            if not row:
+                raise ValidationError("Equipment not found.")
+            equipment[eid] = dict(row)
 
     try:
         _apply_status_transition(conn, booking_id, booking["status"], status)
-        conn.execute(
-            """
-            UPDATE bookings
-            SET start_date = ?, end_date = ?, delivery_address = ?,
-                payment_method_id = ?, status = ?, total_amount = ?, comment = ?
-            WHERE id = ?
-            """,
-            (
-                clean_start,
-                clean_end,
-                clean_address,
-                pm_id,
-                status,
-                new_total,
-                (comment or "").strip(),
-                booking_id,
-            ),
-        )
+        active = status in ACTIVE_BOOKING_STATUSES
+        if items is not None:
+            for eid in set(old) | set(desired):
+                delta = desired.get(eid, 0) - old.get(eid, 0)
+                if active and delta > 0 and (not equipment[eid]["is_active"] or equipment[eid]["available_qty"] < delta):
+                    raise ValidationError("Insufficient available equipment for this booking.")
+                if active and delta:
+                    conn.execute("UPDATE equipment SET available_qty = MIN(total_qty, available_qty - ?) WHERE id = ?", (delta, eid))
+            conn.execute("DELETE FROM booking_items WHERE booking_id = ?", (booking_id,))
+            for eid, qty in desired.items():
+                conn.execute("INSERT INTO booking_items (booking_id, equipment_id, quantity, price_per_day) VALUES (?, ?, ?, ?)", (booking_id, eid, qty, equipment[eid]["daily_price"]))
+            daily = sum(equipment[eid]["daily_price"] * qty for eid, qty in desired.items())
+        else:
+            daily = sum(item["price_per_day"] * item["quantity"] for item in booking["items"])
+        conn.execute("UPDATE bookings SET start_date=?, end_date=?, delivery_address=?, payment_method_id=?, status=?, total_amount=?, comment=? WHERE id=?", (clean_start, clean_end, address, pm_id, status, round(daily * rental_days, 2), (comment or "").strip(), booking_id))
         conn.commit()
     except ValidationError:
         conn.rollback()
         raise
     except sqlite3.Error as exc:
         conn.rollback()
-        raise DatabaseError(f"Ошибка сохранения изменений заказа: {exc}") from exc
-
+        raise DatabaseError(f"Error saving booking: {exc}") from exc
     return get_booking_details(conn, booking_id)
-
 
 def _validate_equipment_payload(conn, data, exclude_id=None):
     sku = (data.get("sku") or "").strip().upper()
